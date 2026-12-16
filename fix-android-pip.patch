@@ -1,0 +1,19 @@
+diff --git a/.github/workflows/android.yml b/.github/workflows/android.yml
+index e8bad0a..957927c 100644
+--- a/.github/workflows/android.yml
++++ b/.github/workflows/android.yml
+@@ -17,7 +17,13 @@ jobs:
+           sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev gettext autopoint
+           python -m pip install buildozer==1.5.0 cython==0.29.37 'setuptools<81' virtualenv
+           python -m unittest tests.test_campus tests.test_navigation -v
+-      - run: cd apps/android && buildozer -v android debug
++      - name: Build Android APK
++        working-directory: apps/android
++        run: |
++          # Match the pip bundled with hostpython when p4a reuses its venv.
++          export PIP_CONSTRAINT="$RUNNER_TEMP/tnavigator-pip.txt"
++          printf '%s\n' 'pip==25.3' > "$PIP_CONSTRAINT"
++          buildozer -v android debug
+       - uses: actions/upload-artifact@v4
+         with:
+           name: tnavigator-debug
