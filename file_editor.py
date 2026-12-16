@@ -519,7 +519,7 @@ class MainWindow(QMainWindow):
             self,
             "Выберите фото плана этажа",
             "",
-            "Изображения (*.png *.jpg *.jpeg *.bmp)",
+            "Изображения (*.svg *.png *.jpg *.jpeg *.bmp)",
         )
         if file_path:
             pixmap = QPixmap(file_path)
