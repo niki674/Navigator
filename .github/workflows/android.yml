@@ -1,0 +1,31 @@
+name: Kivy Android
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev gettext autopoint
+          python -m pip install buildozer==1.5.0 cython==0.29.37 'setuptools<81' virtualenv
+          python -m unittest tests.test_campus tests.test_navigation -v
+      - name: Build Android APK
+        working-directory: apps/android
+        run: |
+          # Match the pip bundled with hostpython when p4a reuses its venv.
+          export PIP_CONSTRAINT="$RUNNER_TEMP/tnavigator-pip.txt"
+          printf '%s\n' 'pip==25.3' > "$PIP_CONSTRAINT"
+          buildozer -v android debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tnavigator-debug
+          path: apps/android/bin/*.apk
+          if-no-files-found: error
